@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071c42">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="manifest" href="/manifest-alumnos.json">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>if (!["c", "r", "t"].some(key => new URLSearchParams(location.search).has(key))) location.replace("/alumnos.html");</script>
+  <title>Reserva tu plaza | HARI Performance</title>
+  <style>
+    :root { --navy:#071c42; --blue:#3a9be8; --orange:#ee8a5a; --ink:#11213b; --mist:#f3f7fb; --line:#d6e0ec; }
+    * { box-sizing:border-box; } body { margin:0; min-height:100vh; color:var(--ink); background:linear-gradient(160deg,#edf6ff,#fff 45%); font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100%,480px); margin:auto; padding:24px 18px 40px; } .brand { text-align:center; margin:4px 0 20px; } .brand img { width:105px; height:105px; border-radius:50%; object-fit:cover; box-shadow:0 10px 24px #071c4233; } .brand p { margin:8px 0 0; font-size:.78rem; font-weight:800; color:var(--navy); letter-spacing:.12em; text-transform:uppercase; }
+    .card { background:#fff; border:1px solid #e6edf5; border-radius:24px; padding:25px; box-shadow:0 16px 45px #18386114; } h1 { font-size:1.65rem; line-height:1.15; margin:0 0 13px; color:var(--navy); } .date { display:flex; gap:10px; align-items:flex-start; padding:14px; border-radius:14px; background:var(--mist); font-weight:700; line-height:1.4; } .date span { font-size:1.25rem; } .availability { margin:18px 0 16px; font-weight:800; color:#18703c; } .availability.full { color:#9c531d; } label { display:block; margin:13px 0 6px; font-size:.9rem; font-weight:800; } input,select { width:100%; padding:14px; font:inherit; color:var(--ink); border:1px solid var(--line); border-radius:12px; outline:none; background:#fff; } input:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px #3a9be822; } button { width:100%; min-height:52px; margin-top:20px; border:0; border-radius:13px; color:#fff; background:linear-gradient(135deg,var(--navy),#164f91); font:800 1rem inherit; cursor:pointer; box-shadow:0 9px 20px #0b397033; } button.danger { background:#8f2e27; box-shadow:none; } button:disabled { opacity:.65; cursor:wait; } .privacy { margin:16px 0 0; color:#586980; font-size:.77rem; line-height:1.45; } .message { margin-top:18px; padding:15px; border-radius:13px; background:#eef7ff; color:#174b79; line-height:1.45; } .message.success { background:#edfaef; color:#166837; } .message.wait { background:#fff6e9; color:#8a4b15; } .management-link { display:block; margin-top:13px; color:#124f90; font-weight:800; text-decoration:none; } [hidden] { display:none!important; }
+  </style>
+  <link rel="stylesheet" href="/install.css">
+  <script src="/install.js"></script>
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="/logo.png" alt="HARI Performance"><p>Movimiento & Fuerza</p></div>
+    <section class="card" aria-live="polite">
+      <h1 id="titulo">Cargando clase...</h1>
+      <div id="fecha" class="date" hidden><span>📅</span><div></div></div>
+      <p id="aforo" class="availability"></p>
+      <form id="formulario" hidden>
+        <label for="nombre">Tu nombre</label><input id="nombre" name="nombre" autocomplete="name" maxlength="80" required placeholder="Nombre y apellidos">
+        <label for="telefono">Teléfono</label><input id="telefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="Ej. 600 000 000">
+        <button id="enviar" type="submit">Reservar mi plaza</button>
+        <p class="privacy">Usaremos tu teléfono únicamente para avisarte de cambios relacionados con esta clase.</p>
+      </form>
+      <p id="mensaje" class="message" hidden></p>
+      <section id="gestion" hidden>
+        <h1>Gestiona tu reserva</h1>
+        <div id="gestion-actual" class="date"></div>
+        <p id="gestion-estado" class="availability"></p>
+        <label for="destino">Cambiar a otra clase</label>
+        <select id="destino"><option>Cargando clases...</option></select>
+        <button id="cambiar" type="button">Cambiar mi clase</button>
+        <button id="cancelar" class="danger" type="button">Cancelar mi reserva</button>
+        <p id="gestion-mensaje" class="message" hidden></p>
+      </section>
+    </section>
+  </main>
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const db = createClient('https://wkapjpgzhqwmnzyjyrni.supabase.co', 'sb_publishable_vAaaJSWUUp9Zmc9CX_Iwsw_0FO1aaWo');
+    const params = new URLSearchParams(location.search);
+    const clase = params.get('c'), reserva = params.get('r'), token = params.get('t');
+    const $ = id => document.getElementById(id);
+    const mostrar = (texto, tipo='') => { const e=$('mensaje'); e.textContent=texto; e.className=`message ${tipo}`; e.hidden=false; };
+    const formatoFecha = value => new Intl.DateTimeFormat('es-ES',{timeZone:'Atlantic/Canary',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));
+    function enlaceGestion(id, clave) { return `${location.origin}/?r=${encodeURIComponent(id)}&t=${encodeURIComponent(clave)}`; }
+    function leerReservasLocales() { try { const v=JSON.parse(localStorage.getItem('pc_reservas_locales')||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } }
+    function mostrarEnlaceGestion(id, clave) { const url=enlaceGestion(id,clave); const guardadas=leerReservasLocales().filter(item=>item.id!==id); guardadas.unshift({id,url,titulo:$('titulo').textContent,creada:new Date().toISOString()}); try { localStorage.setItem('pc_reservas_locales',JSON.stringify(guardadas.slice(0,20))); } catch {} const a=document.createElement('a'); a.className='management-link'; a.href=url; a.textContent='Gestionar o cancelar mi reserva'; $('mensaje').after(a); }
+    async function cargarReserva() {
+      if (!clase) { location.replace('/alumnos.html'); return; }
+      const {data,error} = await db.rpc('pc_plazas',{p_clase:clase});
+      const c=data?.[0];
+      if (error || !c) { $('titulo').textContent='Clase no encontrada'; mostrar('Este enlace no corresponde a una clase disponible.'); return; }
+      $('titulo').textContent=c.titulo;
+      $('fecha').lastElementChild.textContent=formatoFecha(c.fecha);
+      $('fecha').hidden=false;
+      const libres=c.aforo-c.ocupadas;
+      $('aforo').textContent=libres>0 ? `Quedan ${libres} ${libres===1?'plaza':'plazas'}.` : 'Clase completa: puedes apuntarte a la lista de espera.';
+      $('aforo').classList.toggle('full',libres<=0);
+      $('formulario').hidden=false;
+    }
+    $('formulario').addEventListener('submit',async event=>{
+      event.preventDefault(); const b=$('enviar'); b.disabled=true; b.textContent='Guardando reserva...';
+      const {data,error}=await db.rpc('pc_apuntarse',{p_clase:clase,p_nombre:$('nombre').value,p_telefono:$('telefono').value});
+      if (error) { mostrar('No se ha podido guardar. Comprueba la conexión e inténtalo de nuevo.'); b.disabled=false; b.textContent='Reservar mi plaza'; return; }
+      const estado=data?.estado;
+      if (estado==='confirmado') { $('formulario').hidden=true; mostrar('¡Reserva confirmada! Te esperamos en la clase. Guarda el enlace siguiente por si necesitas gestionar tu reserva.', 'success'); mostrarEnlaceGestion(data.reserva_id,data.token); }
+      else if (estado==='espera') { $('formulario').hidden=true; mostrar('La clase ya está completa. Estás en lista de espera. Guarda el enlace siguiente por si necesitas gestionar tu reserva.', 'wait'); mostrarEnlaceGestion(data.reserva_id,data.token); }
+      else if (estado==='duplicado') { mostrar('Este teléfono ya está apuntado a esta clase.'); b.disabled=false; b.textContent='Reservar mi plaza'; }
+      else { mostrar('Revisa el nombre y el teléfono e inténtalo de nuevo.'); b.disabled=false; b.textContent='Reservar mi plaza'; }
+    });
+    const mostrarGestion = (texto,tipo='') => { const e=$('gestion-mensaje'); e.textContent=texto; e.className=`message ${tipo}`; e.hidden=false; };
+    async function cargarGestion() {
+      const {data,error}=await db.rpc('pc_gestion_reserva',{p_reserva:reserva,p_token:token}); const actual=data?.[0];
+      if(error || !actual) { $('titulo').textContent='Enlace de gestión no válido'; mostrar('Este enlace no es válido o la reserva ya no existe.'); return; }
+      $('titulo').hidden=true; $('fecha').hidden=true; $('aforo').hidden=true; $('gestion').hidden=false;
+      $('gestion-actual').textContent=`${actual.titulo} · ${formatoFecha(actual.fecha)}`;
+      $('gestion-estado').textContent=actual.en_espera?'Estás en lista de espera.':'Tu plaza está confirmada.';
+      $('gestion-estado').classList.toggle('full',actual.en_espera);
+      const {data:clases}=await db.rpc('pc_clases_disponibles'); const select=$('destino'); select.replaceChildren();
+      const first=document.createElement('option'); first.value=''; first.textContent='Elige la nueva clase'; select.append(first);
+      for(const c of (clases||[])) { if(c.id===actual.clase_id) continue; const option=document.createElement('option'); option.value=c.id; const libres=c.aforo-c.ocupadas; option.textContent=`${c.titulo} · ${formatoFecha(c.fecha)} · ${libres>0?`${libres} plazas libres`:'lista de espera'}`; select.append(option); }
+      if(select.options.length===1) { first.textContent='No hay otras clases disponibles'; $('cambiar').disabled=true; }
+    }
+    $('cambiar').onclick=async()=>{const nueva=$('destino').value;if(!nueva){mostrarGestion('Elige primero la clase a la que quieres cambiarte.');return}$('cambiar').disabled=true;const {data,error}=await db.rpc('pc_cambiar_reserva',{p_reserva:reserva,p_token:token,p_nueva_clase:nueva});if(error||!data){mostrarGestion('No se ha podido realizar el cambio. Inténtalo de nuevo.');$('cambiar').disabled=false;return}if(data.estado==='confirmado'||data.estado==='espera'){mostrarGestion(data.estado==='confirmado'?'Tu cambio se ha confirmado.':'El cambio está hecho, pero la nueva clase está completa: quedas en lista de espera.',data.estado==='confirmado'?'success':'wait');$('cambiar').disabled=true;$('cancelar').disabled=true}else{mostrarGestion('No se ha podido hacer el cambio. Revisa que no estés ya apuntado a esa clase.')}};
+    $('cancelar').onclick=async()=>{if(!confirm('¿Seguro que quieres cancelar tu reserva? Si tenías plaza, se liberará para la lista de espera.'))return;$('cancelar').disabled=true;const {data,error}=await db.rpc('pc_cancelar_reserva',{p_reserva:reserva,p_token:token});if(error||data!=='cancelada'){mostrarGestion('No se ha podido cancelar la reserva. Inténtalo de nuevo.');$('cancelar').disabled=false;return}mostrarGestion('Tu reserva se ha cancelado correctamente.','success');$('cambiar').disabled=true};
+    if(reserva&&token) cargarGestion(); else cargarReserva();
+  </script>
+</body>
+</html>

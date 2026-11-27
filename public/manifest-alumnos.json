@@ -1,0 +1,23 @@
+{
+  "id": "/alumnos",
+  "name": "HARI Performance - Clases",
+  "short_name": "HARI Clases",
+  "description": "Reserva y gestiona tus clases de Performance Coaching.",
+  "start_url": "/alumnos.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071c42",
+  "theme_color": "#071c42",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

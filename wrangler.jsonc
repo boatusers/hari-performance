@@ -1,0 +1,9 @@
+{
+  "name": "hari-performance",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}

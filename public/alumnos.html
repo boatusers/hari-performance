@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071c42">
+  <link rel="icon" href="/icon-192.png" type="image/png"><link rel="manifest" href="/manifest-alumnos.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>Mis clases | HARI Performance</title>
+  <style>
+    :root{--navy:#071c42;--blue:#3a9be8;--orange:#ee8a5a;--ink:#11213b;--mist:#f3f7fb;--line:#d6e0ec}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,#edf6ff,#fff 45%);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{width:min(100%,600px);margin:auto;padding:22px 16px 42px}.brand{text-align:center;margin:0 0 19px}.brand img{width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 10px 24px #071c4233}.brand p{margin:7px 0 0;font-size:.77rem;font-weight:800;color:var(--navy);letter-spacing:.12em;text-transform:uppercase}.card{background:#fff;border:1px solid #e6edf5;border-radius:20px;padding:19px;box-shadow:0 10px 35px #18386112;margin:14px 0}h1{margin:0 0 6px;color:var(--navy);font-size:1.55rem}h2{margin:0 0 12px;color:var(--navy);font-size:1.1rem}.sub{margin:0;color:#5f7085;line-height:1.45}.class{padding:15px 0;border-bottom:1px solid #e7edf4}.class:last-child{border:0;padding-bottom:0}.title{margin:0;font-size:1.04rem}.when{margin:5px 0 10px;color:#596c83;font-size:.9rem}.tag{display:inline-block;padding:5px 9px;border-radius:999px;background:#eaf7ee;color:#176938;font-weight:800;font-size:.78rem}.tag.wait{background:#fff3e6;color:#925018}a.action{display:block;margin-top:11px;text-align:center;padding:12px;border-radius:11px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--navy),#164f91);font-weight:800}.mine{background:#f5f9fd;border-radius:13px;padding:13px;margin:9px 0}.mine strong{display:block}.mine span{display:block;color:#5f7085;font-size:.86rem;margin-top:4px}.mine a{display:inline-block;margin-top:8px;color:#15528e;font-weight:800;text-decoration:none}.empty{color:#5f7085;font-size:.9rem}.install{border:1px dashed #a9c9e8;background:#f0f8ff;color:#144d80;padding:12px;border-radius:13px;font-size:.87rem;line-height:1.4;margin-top:18px}[hidden]{display:none!important}
+  </style>
+  <link rel="stylesheet" href="/install.css">
+  <script src="/install.js"></script>
+</head>
+<body><main>
+  <div class="brand"><img src="/logo.png" alt="HARI Performance"><p>Movimiento & Fuerza</p></div>
+  <section class="card"><h1>Mis clases</h1><p class="sub">Reserva tu plaza y guarda aquí tus reservas en este móvil.</p></section>
+  <section class="card"><h2>Mis reservas</h2><div id="mis-reservas" class="empty">Todavía no tienes reservas guardadas en este móvil.</div></section>
+  <section class="card"><h2>Próximas clases</h2><div id="clases" class="empty">Cargando clases disponibles...</div></section>
+</main>
+<script type="module">
+ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+ const db=createClient('https://wkapjpgzhqwmnzyjyrni.supabase.co','sb_publishable_vAaaJSWUUp9Zmc9CX_Iwsw_0FO1aaWo'); const $=id=>document.getElementById(id);
+ const key='pc_reservas_locales'; const fecha=v=>new Intl.DateTimeFormat('es-ES',{timeZone:'Atlantic/Canary',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
+ const mis=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}};
+ function renderMis(){const zona=$('mis-reservas');const items=mis();zona.replaceChildren();if(!items.length){zona.textContent='Todavía no tienes reservas guardadas en este móvil.';return}for(const item of items){const card=document.createElement('div');card.className='mine';const title=document.createElement('strong');title.textContent=item.titulo||'Reserva de clase';const info=document.createElement('span');info.textContent='Puedes cambiar o cancelar desde este enlace.';const link=document.createElement('a');link.href=item.url;link.textContent='Gestionar reserva';card.append(title,info,link);zona.append(card)}}
+ async function cargar(){const {data,error}=await db.rpc('pc_clases_disponibles');const zona=$('clases');zona.replaceChildren();if(error||!data?.length){zona.textContent='No hay clases programadas en este momento.';return}for(const c of data){const card=document.createElement('article');card.className='class';const title=document.createElement('h3');title.className='title';title.textContent=c.titulo;const when=document.createElement('p');when.className='when';when.textContent=fecha(c.fecha);const tag=document.createElement('span');const libres=c.aforo-c.ocupadas;tag.className=`tag ${libres<=0?'wait':''}`;tag.textContent=libres>0?`${libres} ${libres===1?'plaza libre':'plazas libres'}`:'Lista de espera';const action=document.createElement('a');action.className='action';action.href=`/?c=${c.id}`;action.textContent='Reservar esta clase';card.append(title,when,tag,action);zona.append(card)}}
+ renderMis();cargar();
+</script></body></html>
