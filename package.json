@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",
-    "build": "npm run check && node scripts/check-legacy.mjs && node --test scripts/sw-check.mjs"
+    "build": "npm run check && node scripts/check-legacy.mjs && node --test scripts/sw-check.mjs && node --check public/studio.js && node --test tests/frontend-studio.mjs"
   }
 }
