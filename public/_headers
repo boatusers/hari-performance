@@ -6,3 +6,6 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-store
+/studio*
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'

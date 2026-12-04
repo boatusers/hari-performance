@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#16151a"><title>Estudio | HARI Performance</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="./studio.css"></head>
+<body>
+<header><div class="topbar"><a href="./alumnos.html"><img id="studio-logo" src="./logo.png" alt="HARI Performance" referrerpolicy="no-referrer" width="48" height="48"></a><div><span class="kicker">HARI PERFORMANCE</span><strong id="brand">Estudio de entrenamiento</strong></div><button id="logout" type="button" class="secondary" hidden>Cerrar sesión</button></div></header>
+<main>
+<section class="card hero"><p class="kicker">Área privada</p><h1>Tu estudio</h1><p>Agenda, sesiones, bonos y entrenamientos en el mismo sitio.</p></section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="unavailable" class="card" hidden><h2>Área privada aún no disponible</h2><p>No se ha conectado este espacio de estudio. Puedes seguir utilizando las reservas actuales.</p><a class="button secondary" href="./alumnos.html">Volver a reservas</a></section>
+<section id="authentication" class="card" hidden>
+<h2>Acceso con cuenta individual</h2>
+<form id="signin" autocomplete="on">
+<label>Correo <input name="email" type="email" required autocomplete="username" maxlength="254"></label>
+<label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label>
+<button type="submit">Entrar</button></form>
+<details id="create-account"><summary>Crear cuenta con invitación</summary><form id="signup">
+<label>Código privado de invitación <input name="invite" type="password" required maxlength="200" autocomplete="off"></label>
+<label>Correo <input type="email" name="email" required maxlength="254" autocomplete="username"></label>
+<label>Nueva contraseña <input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<button type="submit">Crear cuenta</button></form><p class="muted">Si se solicita verificar el correo, abre el mensaje y vuelve a entrar con tu cuenta. Conserva tu invitación hasta canjearla.</p></details>
+<details id="owner-setup" hidden><summary>Activar cuenta de entrenador</summary>
+<form id="owner-signup">
+<label>Correo autorizado <input name="email" type="email" required maxlength="254" autocomplete="username"></label>
+<label>Nueva contraseña <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+<button type="submit">Crear cuenta de entrenador</button></form>
+<p class="muted">Confirma el correo y vuelve a abrir este enlace para entrar. Solo el titular autorizado puede activar el estudio.</p>
+</details>
+</section>
+<section id="membership" class="card" hidden>
+<h2>Mis estudios</h2><label>Selecciona un estudio <select id="studio-selection"></select></label>
+<form id="accept-invite"><label>Código privado de invitación <input name="invite" type="password" required maxlength="200" autocomplete="off"></label><button type="submit" class="secondary">Aceptar invitación</button></form>
+<button id="owner-claim" type="button" class="secondary" hidden>Activar acceso de entrenador</button></section>
+<div id="workspace" hidden></div>
+</main><script type="module" src="./studio.js"></script>
+</body></html>
